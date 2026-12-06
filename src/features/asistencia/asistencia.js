@@ -35,6 +35,25 @@ export async function initAsistenciaModule(container) {
         </button>
       </div>
 
+      <!-- Barra de Búsqueda en Modo Edición -->
+      <div id="contenedor-busqueda" class="hidden relative">
+        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          id="input-busqueda-integrante"
+          type="text"
+          placeholder="Buscar integrante por nombre..."
+          autocomplete="off"
+          class="w-full pl-9 pr-9 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green text-gray-700 placeholder-gray-400"
+        />
+        <button
+          id="btn-limpiar-busqueda"
+          type="button"
+          aria-label="Limpiar búsqueda"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
       <!-- Lista de Integrantes Adaptada a Pantallas Táctiles -->
       <div id="lista-pase-lista" class="space-y-3">
         <p class="text-xs text-gray-400 italic text-center py-6">Cargando datos...</p>
@@ -67,11 +86,24 @@ export async function initAsistenciaModule(container) {
   const barraGuardar = container.querySelector('#barra-guardar');
   const btnGuardar = container.querySelector('#btn-guardar-asistencia');
   const btnCancelar = container.querySelector('#btn-cancelar-edicion');
+  const contenedorBusqueda = container.querySelector('#contenedor-busqueda');
+  const inputBusqueda = container.querySelector('#input-busqueda-integrante');
+  const btnLimpiarBusqueda = container.querySelector('#btn-limpiar-busqueda');
 
   let integrantes = [];
   let asistenciasOriginales = {}; // Datos reales de la base de datos
   let asistenciasBorrador = {};   // Copia local para modificar durante la edición
   let modoEdicionActivo = false;
+  let filtroBusqueda = '';
+  let timerBusqueda = null;
+
+  function normalizarTexto(texto) {
+    return (texto || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
 
   async function cargarDatos(fecha) {
     modoEdicionActivo = false;
@@ -113,7 +145,17 @@ export async function initAsistenciaModule(container) {
   }
 
   function renderizarLista() {
-    listaPaseContainer.innerHTML = integrantes.map(persona => {
+    const termino = normalizarTexto(filtroBusqueda);
+    const listaFiltrada = modoEdicionActivo && termino
+      ? integrantes.filter(persona => normalizarTexto(persona.nombre).includes(termino))
+      : integrantes;
+
+    if (listaFiltrada.length === 0 && termino) {
+      listaPaseContainer.innerHTML = `<p class="text-xs text-gray-400 italic text-center py-6">No se encontraron integrantes con ese nombre.</p>`;
+      return;
+    }
+
+    listaPaseContainer.innerHTML = listaFiltrada.map(persona => {
       const estadoSeleccionado = asistenciasBorrador[persona.id] || '';
 
       return `
@@ -186,14 +228,41 @@ export async function initAsistenciaModule(container) {
       estadoModo.innerHTML = `<i class="fa-solid fa-unlock text-brand-green mr-1.5"></i><span class="text-brand-green">Editando asistencia...</span>`;
       btnIniciarEdicion.classList.add('hidden');
       barraGuardar.classList.remove('hidden');
+      contenedorBusqueda.classList.remove('hidden');
     } else {
       panelActivacion.classList.remove('bg-brand-green/10', 'border-brand-green/30');
       panelActivacion.classList.add('bg-gray-50', 'border-gray-100');
       estadoModo.innerHTML = `<i class="fa-solid fa-lock text-gray-400 mr-1.5"></i>Modo visualización`;
       btnIniciarEdicion.classList.remove('hidden');
       barraGuardar.classList.add('hidden');
+      contenedorBusqueda.classList.add('hidden');
+      clearTimeout(timerBusqueda);
+      filtroBusqueda = '';
+      inputBusqueda.value = '';
+      btnLimpiarBusqueda.classList.add('hidden');
     }
   }
+
+  // Búsqueda automática con pausa de 250 ms
+  inputBusqueda.addEventListener('input', (e) => {
+    const valor = e.target.value;
+    btnLimpiarBusqueda.classList.toggle('hidden', valor.length === 0);
+
+    clearTimeout(timerBusqueda);
+    timerBusqueda = setTimeout(() => {
+      filtroBusqueda = valor;
+      renderizarLista();
+    }, 250);
+  });
+
+  btnLimpiarBusqueda.addEventListener('click', () => {
+    clearTimeout(timerBusqueda);
+    inputBusqueda.value = '';
+    filtroBusqueda = '';
+    btnLimpiarBusqueda.classList.add('hidden');
+    renderizarLista();
+    inputBusqueda.focus();
+  });
 
   // Activar modo edición
   btnIniciarEdicion.addEventListener('click', () => {
