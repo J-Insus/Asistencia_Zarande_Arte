@@ -1,6 +1,6 @@
 export function initHomeModule(container, onLoginSuccess) {
   container.innerHTML = `
-    <div class="min-h-screen flex flex-col items-center justify-center p-4 bg-brand-light animate-fade-in">
+    <div class="min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-brand-light animate-fade-in">
       <div class="max-w-md w-full text-center space-y-8">
         
         <!-- Título Principal -->
@@ -9,35 +9,44 @@ export function initHomeModule(container, onLoginSuccess) {
           <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold">Sistema de Control y Gestión</p>
         </div>
 
-        <!-- Tarjeta del Bloque (Minimalista y elegante) -->
-        <div id="card-bloque" class="group bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-brand-green hover:shadow-md transition-all cursor-pointer text-left space-y-4">
+        <!-- Tarjeta del Bloque -->
+        <div id="card-bloque" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 text-left space-y-4">
           <div class="flex justify-between items-center">
             <span class="text-xs font-bold px-2.5 py-1 bg-brand-light text-gray-600 rounded-lg">Acceso Protegido</span>
-            <i class="fa-solid fa-lock text-gray-300 group-hover:text-brand-green transition-colors"></i>
+            <i class="fa-solid fa-lock text-brand-green"></i>
           </div>
           <div>
-            <h2 class="text-lg font-bold text-gray-800 group-hover:text-brand-green transition-colors">Bloque de Ada y Yesid</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Haz clic para ingresar el código de acceso del bloque.</p>
+            <h2 class="text-lg font-bold text-gray-800">Bloque de Ada y Yesid</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Ingresa el código de acceso para continuar.</p>
           </div>
 
-          <!-- Contenedor oculto para pedir el PIN -->
-          <div id="pin-container" class="hidden pt-4 border-t border-gray-100 space-y-3">
-            <p class="text-xs font-semibold text-gray-600">Ingresa el código de acceso:</p>
-            <div class="flex gap-2">
+          <!-- Campo de PIN visible desde el inicio -->
+          <div id="pin-container" class="pt-4 border-t border-gray-100 space-y-3">
+            <div class="relative">
               <input 
                 type="password" 
                 id="input-pin" 
-                placeholder="Código..." 
+                inputmode="numeric"
+                pattern="[0-9]*"
+                placeholder="••••" 
                 maxlength="4"
-                class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-center tracking-widest focus:outline-none focus:border-brand-green"
+                autocomplete="one-time-code"
+                class="w-full bg-gray-50 border border-gray-200 rounded-xl pl-3 pr-10 py-3 text-base text-center tracking-[0.35em] font-bold text-gray-800 placeholder:tracking-widest focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 transition-all"
               />
-              <button 
-                id="btn-verificar-pin" 
-                class="bg-brand-green hover:bg-brand-green/90 text-white text-xs font-bold px-4 py-2 rounded-xl transition-transform active:scale-95 shadow-sm">
-                Entrar
+              <button
+                id="btn-toggle-pin"
+                type="button"
+                aria-label="Mostrar u ocultar código"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 flex items-center justify-center transition-colors">
+                <i class="fa-regular fa-eye text-sm"></i>
               </button>
             </div>
-            <p id="error-pin" class="text-xs text-brand-red hidden">Código incorrecto. Intenta de nuevo.</p>
+            <button 
+              id="btn-verificar-pin" 
+              class="hidden w-full bg-brand-green hover:bg-brand-green/90 text-white text-sm font-bold px-5 py-3 rounded-xl transition-transform active:scale-95 shadow-sm">
+              Entrar
+            </button>
+            <p id="error-pin" class="text-xs text-brand-red hidden font-medium">Código incorrecto. Intenta de nuevo.</p>
           </div>
         </div>
 
@@ -45,18 +54,20 @@ export function initHomeModule(container, onLoginSuccess) {
     </div>
   `;
 
-  const cardBloque = container.querySelector('#card-bloque');
-  const pinContainer = container.querySelector('#pin-container');
   const inputPin = container.querySelector('#input-pin');
+  const btnTogglePin = container.querySelector('#btn-toggle-pin');
   const btnVerificar = container.querySelector('#btn-verificar-pin');
   const errorPin = container.querySelector('#error-pin');
 
-  // Al hacer clic en la tarjeta, mostramos el campo para el PIN
-  cardBloque.addEventListener('click', (e) => {
-    // Evitamos que se colapse si hacen clic dentro del input o botón
-    if (e.target.closest('#pin-container')) return;
-    
-    pinContainer.classList.remove('hidden');
+  inputPin.focus();
+
+  // Mostrar / ocultar PIN
+  btnTogglePin.addEventListener('click', () => {
+    const esPassword = inputPin.type === 'password';
+    inputPin.type = esPassword ? 'text' : 'password';
+    btnTogglePin.innerHTML = esPassword
+      ? '<i class="fa-regular fa-eye-slash text-sm"></i>'
+      : '<i class="fa-regular fa-eye text-sm"></i>';
     inputPin.focus();
   });
 
@@ -64,17 +75,28 @@ export function initHomeModule(container, onLoginSuccess) {
   const verificarAcceso = () => {
     const pinIngresado = inputPin.value.trim();
     if (pinIngresado === '2026') {
-      // Si es correcto, ejecutamos la función que pasa a la app principal
       onLoginSuccess();
     } else {
       errorPin.classList.remove('hidden');
+      inputPin.classList.add('border-brand-red', 'focus:border-brand-red', 'focus:ring-brand-red/20');
+      inputPin.classList.remove('border-gray-200', 'focus:border-brand-green', 'focus:ring-brand-green/20');
       inputPin.value = '';
       inputPin.focus();
     }
   };
 
-  btnVerificar.addEventListener('click', (e) => {
-    e.stopPropagation();
+  // Limpiar error al escribir y auto-validar al completar 4 dígitos
+  inputPin.addEventListener('input', () => {
+    errorPin.classList.add('hidden');
+    inputPin.classList.remove('border-brand-red', 'focus:border-brand-red', 'focus:ring-brand-red/20');
+    inputPin.classList.add('border-gray-200', 'focus:border-brand-green', 'focus:ring-brand-green/20');
+
+    if (inputPin.value.trim().length === 4) {
+      verificarAcceso();
+    }
+  });
+
+  btnVerificar.addEventListener('click', () => {
     verificarAcceso();
   });
 
