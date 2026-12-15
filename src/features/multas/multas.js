@@ -81,23 +81,43 @@ export async function initMultasModule(container) {
         </div>
       </div>
 
-      <!-- Buscador -->
-      <div class="relative">
-        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input
-          id="multas-busqueda"
-          type="text"
-          placeholder="Buscar integrante por nombre..."
-          autocomplete="off"
-          class="w-full pl-9 pr-9 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green text-gray-700 placeholder-gray-400"
-        />
-        <button
-          id="multas-limpiar-busqueda"
-          type="button"
-          aria-label="Limpiar búsqueda"
-          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
+      <!-- Buscador y Orden -->
+      <div class="space-y-2">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="multas-busqueda"
+            type="text"
+            placeholder="Buscar integrante por nombre..."
+            autocomplete="off"
+            class="w-full pl-9 pr-9 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green text-gray-700 placeholder-gray-400"
+          />
+          <button
+            id="multas-limpiar-busqueda"
+            type="button"
+            aria-label="Limpiar búsqueda"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-gray-400">Ordenar por:</span>
+          <div class="inline-flex bg-gray-100 p-0.5 rounded-xl">
+            <button
+              id="btn-orden-alfabetico"
+              type="button"
+              class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-white text-gray-900 shadow-sm transition-all">
+              A–Z
+            </button>
+            <button
+              id="btn-orden-deuda"
+              type="button"
+              class="px-3 py-1.5 text-[11px] font-bold rounded-lg text-gray-500 hover:text-gray-800 transition-all">
+              Mayor deuda
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Lista de Multas por Integrante -->
@@ -116,10 +136,13 @@ export async function initMultasModule(container) {
   const kpiTotalFaltas = container.querySelector('#kpi-total-faltas');
   const inputBusqueda = container.querySelector('#multas-busqueda');
   const btnLimpiarBusqueda = container.querySelector('#multas-limpiar-busqueda');
+  const btnOrdenAlfabetico = container.querySelector('#btn-orden-alfabetico');
+  const btnOrdenDeuda = container.querySelector('#btn-orden-deuda');
   const listaMultas = container.querySelector('#lista-multas');
 
   let resumenIntegrantes = [];
   let filtroBusqueda = '';
+  let ordenActual = 'alfabetico';
   let timerBusqueda = null;
 
   async function cargarMultas() {
@@ -194,7 +217,14 @@ export async function initMultasModule(container) {
     const termino = normalizarTexto(filtroBusqueda);
     const filtrados = termino
       ? resumenIntegrantes.filter((p) => normalizarTexto(p.nombre).includes(termino))
-      : resumenIntegrantes;
+      : [...resumenIntegrantes];
+
+    filtrados.sort((a, b) => {
+      if (ordenActual === 'deuda') {
+        return b.totalPagar - a.totalPagar || a.nombre.localeCompare(b.nombre);
+      }
+      return a.nombre.localeCompare(b.nombre);
+    });
 
     if (filtrados.length === 0) {
       listaMultas.innerHTML = `<p class="text-xs text-gray-400 italic text-center py-6">No se encontraron integrantes.</p>`;
@@ -227,6 +257,25 @@ export async function initMultasModule(container) {
       })
       .join('');
   }
+
+  function actualizarBotonesOrden() {
+    const activo = 'px-3 py-1.5 text-[11px] font-bold rounded-lg bg-white text-gray-900 shadow-sm transition-all';
+    const inactivo = 'px-3 py-1.5 text-[11px] font-bold rounded-lg text-gray-500 hover:text-gray-800 transition-all';
+    btnOrdenAlfabetico.className = ordenActual === 'alfabetico' ? activo : inactivo;
+    btnOrdenDeuda.className = ordenActual === 'deuda' ? activo : inactivo;
+  }
+
+  btnOrdenAlfabetico.addEventListener('click', () => {
+    ordenActual = 'alfabetico';
+    actualizarBotonesOrden();
+    renderizarLista();
+  });
+
+  btnOrdenDeuda.addEventListener('click', () => {
+    ordenActual = 'deuda';
+    actualizarBotonesOrden();
+    renderizarLista();
+  });
 
   inputDesde.addEventListener('change', cargarMultas);
   inputHasta.addEventListener('change', cargarMultas);
