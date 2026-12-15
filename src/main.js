@@ -2,6 +2,7 @@ import './styles/style.css';
 import { initHomeModule } from './features/home/home.js';
 import { initIntegrantesModule } from './features/integrantes/integrantes.js';
 import { initAsistenciaModule } from './features/asistencia/asistencia.js';
+import { initMultasModule } from './features/multas/multas.js';
 
 const app = document.querySelector('#app');
 
@@ -26,6 +27,9 @@ function renderizarAppPrincipal() {
           </button>
           <button data-tab="integrantes" class="tab-btn flex-1 py-2 text-xs font-bold rounded-xl text-gray-500 hover:bg-gray-50 transition-all">
             Integrantes
+          </button>
+          <button data-tab="multas" class="tab-btn flex-1 py-2 text-xs font-bold rounded-xl text-gray-500 hover:bg-gray-50 transition-all">
+            Multas
           </button>
         </nav>
 
@@ -59,6 +63,8 @@ function renderizarAppPrincipal() {
         initAsistenciaModule(containerModulo);
       } else if (tabName === 'integrantes') {
         initIntegrantesModule(containerModulo);
+      } else if (tabName === 'multas') {
+        initMultasModule(containerModulo);
       }
     });
   });
