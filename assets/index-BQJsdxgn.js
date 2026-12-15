@@ -277,23 +277,43 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         </div>
       </div>
 
-      <!-- Buscador -->
-      <div class="relative">
-        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input
-          id="multas-busqueda"
-          type="text"
-          placeholder="Buscar integrante por nombre..."
-          autocomplete="off"
-          class="w-full pl-9 pr-9 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green text-gray-700 placeholder-gray-400"
-        />
-        <button
-          id="multas-limpiar-busqueda"
-          type="button"
-          aria-label="Limpiar búsqueda"
-          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors">
-          <i class="fa-solid fa-xmark text-xs"></i>
-        </button>
+      <!-- Buscador y Orden -->
+      <div class="space-y-2">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="multas-busqueda"
+            type="text"
+            placeholder="Buscar integrante por nombre..."
+            autocomplete="off"
+            class="w-full pl-9 pr-9 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green text-gray-700 placeholder-gray-400"
+          />
+          <button
+            id="multas-limpiar-busqueda"
+            type="button"
+            aria-label="Limpiar búsqueda"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-gray-400">Ordenar por:</span>
+          <div class="inline-flex bg-gray-100 p-0.5 rounded-xl">
+            <button
+              id="btn-orden-alfabetico"
+              type="button"
+              class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-white text-gray-900 shadow-sm transition-all">
+              A–Z
+            </button>
+            <button
+              id="btn-orden-deuda"
+              type="button"
+              class="px-3 py-1.5 text-[11px] font-bold rounded-lg text-gray-500 hover:text-gray-800 transition-all">
+              Mayor deuda
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Lista de Multas por Integrante -->
@@ -302,7 +322,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       </div>
 
     </div>
-  `;let n=e.querySelector(`#multas-fecha-desde`),r=e.querySelector(`#multas-fecha-hasta`),i=e.querySelector(`#btn-reset-rango`),a=e.querySelector(`#kpi-total-recaudar`),o=e.querySelector(`#kpi-total-permisos`),s=e.querySelector(`#kpi-total-faltas`),c=e.querySelector(`#multas-busqueda`),l=e.querySelector(`#multas-limpiar-busqueda`),u=e.querySelector(`#lista-multas`),d=[],f=``,p=null;async function m(){let e=n.value,t=r.value;if(e&&t&&e>t){u.innerHTML=`<p class="text-xs text-brand-red font-medium text-center py-6">La fecha "Desde" no puede ser mayor que "Hasta".</p>`;return}u.innerHTML=`<p class="text-xs text-gray-400 italic text-center py-6">Calculando multas...</p>`;let[{data:i,error:c},{data:l,error:f}]=await Promise.all([$.from(`integrantes`).select(`id, nombre`).order(`nombre`,{ascending:!0}),$.from(`asistencias`).select(`integrante_id, estado, fecha`).gte(`fecha`,e).lte(`fecha`,t).in(`estado`,[`permiso`,`falta`])]);if(c||f){u.innerHTML=`<p class="text-xs text-brand-red text-center py-6">Error al cargar los datos de multas.</p>`;return}let p={},m=0,g=0;(l||[]).forEach(e=>{p[e.integrante_id]||(p[e.integrante_id]={permisos:0,faltas:0}),e.estado===`permiso`?(p[e.integrante_id].permisos+=1,m+=1):e.estado===`falta`&&(p[e.integrante_id].faltas+=1,g+=1)}),d=(i||[]).map(e=>{let t=p[e.id]||{permisos:0,faltas:0},n=t.permisos*fa+t.faltas*pa;return{id:e.id,nombre:e.nombre,permisos:t.permisos,faltas:t.faltas,totalPagar:n}}).sort((e,t)=>t.totalPagar-e.totalPagar||e.nombre.localeCompare(t.nombre));let _=m*fa,v=g*pa,y=_+v;a.textContent=ha(y),o.textContent=`${m} · ${ha(_)}`,s.textContent=`${g} · ${ha(v)}`,h()}function h(){let e=ga(f),t=e?d.filter(t=>ga(t.nombre).includes(e)):d;if(t.length===0){u.innerHTML=`<p class="text-xs text-gray-400 italic text-center py-6">No se encontraron integrantes.</p>`;return}u.innerHTML=t.map(e=>{let t=e.totalPagar>0;return`
+  `;let n=e.querySelector(`#multas-fecha-desde`),r=e.querySelector(`#multas-fecha-hasta`),i=e.querySelector(`#btn-reset-rango`),a=e.querySelector(`#kpi-total-recaudar`),o=e.querySelector(`#kpi-total-permisos`),s=e.querySelector(`#kpi-total-faltas`),c=e.querySelector(`#multas-busqueda`),l=e.querySelector(`#multas-limpiar-busqueda`),u=e.querySelector(`#btn-orden-alfabetico`),d=e.querySelector(`#btn-orden-deuda`),f=e.querySelector(`#lista-multas`),p=[],m=``,h=`alfabetico`,g=null;async function _(){let e=n.value,t=r.value;if(e&&t&&e>t){f.innerHTML=`<p class="text-xs text-brand-red font-medium text-center py-6">La fecha "Desde" no puede ser mayor que "Hasta".</p>`;return}f.innerHTML=`<p class="text-xs text-gray-400 italic text-center py-6">Calculando multas...</p>`;let[{data:i,error:c},{data:l,error:u}]=await Promise.all([$.from(`integrantes`).select(`id, nombre`).order(`nombre`,{ascending:!0}),$.from(`asistencias`).select(`integrante_id, estado, fecha`).gte(`fecha`,e).lte(`fecha`,t).in(`estado`,[`permiso`,`falta`])]);if(c||u){f.innerHTML=`<p class="text-xs text-brand-red text-center py-6">Error al cargar los datos de multas.</p>`;return}let d={},m=0,h=0;(l||[]).forEach(e=>{d[e.integrante_id]||(d[e.integrante_id]={permisos:0,faltas:0}),e.estado===`permiso`?(d[e.integrante_id].permisos+=1,m+=1):e.estado===`falta`&&(d[e.integrante_id].faltas+=1,h+=1)}),p=(i||[]).map(e=>{let t=d[e.id]||{permisos:0,faltas:0},n=t.permisos*fa+t.faltas*pa;return{id:e.id,nombre:e.nombre,permisos:t.permisos,faltas:t.faltas,totalPagar:n}}).sort((e,t)=>t.totalPagar-e.totalPagar||e.nombre.localeCompare(t.nombre));let g=m*fa,_=h*pa,y=g+_;a.textContent=ha(y),o.textContent=`${m} · ${ha(g)}`,s.textContent=`${h} · ${ha(_)}`,v()}function v(){let e=ga(m),t=e?p.filter(t=>ga(t.nombre).includes(e)):[...p];if(t.sort((e,t)=>h===`deuda`&&t.totalPagar-e.totalPagar||e.nombre.localeCompare(t.nombre)),t.length===0){f.innerHTML=`<p class="text-xs text-gray-400 italic text-center py-6">No se encontraron integrantes.</p>`;return}f.innerHTML=t.map(e=>{let t=e.totalPagar>0;return`
           <div class="p-3.5 rounded-2xl border ${t?`bg-white border-gray-200`:`bg-gray-50 border-gray-100`} flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-sm font-bold text-gray-800 truncate">${e.nombre}</p>
@@ -321,7 +341,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               </span>
             </div>
           </div>
-        `}).join(``)}n.addEventListener(`change`,m),r.addEventListener(`change`,m),i.addEventListener(`click`,()=>{n.value=ma,r.value=t,m()}),c.addEventListener(`input`,e=>{let t=e.target.value;l.classList.toggle(`hidden`,t.length===0),clearTimeout(p),p=setTimeout(()=>{f=t,h()},250)}),l.addEventListener(`click`,()=>{clearTimeout(p),c.value=``,f=``,l.classList.add(`hidden`),h(),c.focus()}),await m()}var va=document.querySelector(`#app`);function ya(){va.innerHTML=`
+        `}).join(``)}function y(){let e=`px-3 py-1.5 text-[11px] font-bold rounded-lg bg-white text-gray-900 shadow-sm transition-all`,t=`px-3 py-1.5 text-[11px] font-bold rounded-lg text-gray-500 hover:text-gray-800 transition-all`;u.className=h===`alfabetico`?e:t,d.className=h===`deuda`?e:t}u.addEventListener(`click`,()=>{h=`alfabetico`,y(),v()}),d.addEventListener(`click`,()=>{h=`deuda`,y(),v()}),n.addEventListener(`change`,_),r.addEventListener(`change`,_),i.addEventListener(`click`,()=>{n.value=ma,r.value=t,_()}),c.addEventListener(`input`,e=>{let t=e.target.value;l.classList.toggle(`hidden`,t.length===0),clearTimeout(g),g=setTimeout(()=>{m=t,v()},250)}),l.addEventListener(`click`,()=>{clearTimeout(g),c.value=``,m=``,l.classList.add(`hidden`),v(),c.focus()}),await _()}var va=document.querySelector(`#app`);function ya(){va.innerHTML=`
     <div class="min-h-screen bg-brand-light p-4">
       <main class="max-w-lg mx-auto space-y-6 pb-12">
         <header class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
