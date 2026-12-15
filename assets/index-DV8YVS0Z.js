@@ -219,7 +219,109 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             
           </div>
         </div>
-      `}).join(``),_&&i.querySelectorAll(`[data-integrante-id]`).forEach(e=>{let t=e.dataset.integranteId;e.querySelectorAll(`.btn-estado`).forEach(e=>{e.addEventListener(`click`,()=>{let n=e.dataset.estado;g[t]=g[t]===n?``:n,C()})})})}function ne(){_?(a.classList.add(`bg-brand-green/10`,`border-brand-green/30`),a.classList.remove(`bg-gray-50`,`border-gray-100`),o.innerHTML=`<i class="fa-solid fa-unlock text-brand-green mr-1.5"></i><span class="text-brand-green">Editando asistencia...</span>`,s.classList.add(`hidden`),c.classList.remove(`hidden`),d.classList.remove(`hidden`)):(a.classList.remove(`bg-brand-green/10`,`border-brand-green/30`),a.classList.add(`bg-gray-50`,`border-gray-100`),o.innerHTML=`<i class="fa-solid fa-lock text-gray-400 mr-1.5"></i>Modo visualización`,s.classList.remove(`hidden`),c.classList.add(`hidden`),d.classList.add(`hidden`),clearTimeout(y),v=``,f.value=``,p.classList.add(`hidden`))}f.addEventListener(`input`,e=>{let t=e.target.value;p.classList.toggle(`hidden`,t.length===0),clearTimeout(y),y=setTimeout(()=>{v=t,C()},250)}),p.addEventListener(`click`,()=>{clearTimeout(y),f.value=``,v=``,p.classList.add(`hidden`),C(),f.focus()}),s.addEventListener(`click`,()=>{_=!0,ne(),C()}),u.addEventListener(`click`,()=>{g={...h},_=!1,ne(),C()}),l.addEventListener(`click`,async()=>{l.disabled=!0,l.innerText=`Guardando...`;let e=t.value,n=Object.entries(g).filter(([e,t])=>t!==``).map(([t,n])=>({fecha:e,integrante_id:t,estado:n}));if(n.length>0){let{error:e}=await $.from(`asistencias`).upsert(n,{onConflict:`fecha,integrante_id`});if(e)for(let e of n){let{data:t}=await $.from(`asistencias`).select(`id`).eq(`fecha`,e.fecha).eq(`integrante_id`,e.integrante_id);t&&t.length>0?await $.from(`asistencias`).update({estado:e.estado}).eq(`id`,t[0].id):await $.from(`asistencias`).insert([e])}}l.disabled=!1,l.innerText=`Guardar`,await te(e)}),n.addEventListener(`click`,()=>{let e=t.value,n=[...b].reverse().find(t=>t<e);n&&(t.value=n,te(n))}),r.addEventListener(`click`,()=>{let e=t.value,n=b.find(t=>t>e);n&&(t.value=n,te(n))}),t.addEventListener(`change`,e=>{te(e.target.value)}),await te(t.value)}var fa=document.querySelector(`#app`);function pa(){fa.innerHTML=`
+      `}).join(``),_&&i.querySelectorAll(`[data-integrante-id]`).forEach(e=>{let t=e.dataset.integranteId;e.querySelectorAll(`.btn-estado`).forEach(e=>{e.addEventListener(`click`,()=>{let n=e.dataset.estado;g[t]=g[t]===n?``:n,C()})})})}function ne(){_?(a.classList.add(`bg-brand-green/10`,`border-brand-green/30`),a.classList.remove(`bg-gray-50`,`border-gray-100`),o.innerHTML=`<i class="fa-solid fa-unlock text-brand-green mr-1.5"></i><span class="text-brand-green">Editando asistencia...</span>`,s.classList.add(`hidden`),c.classList.remove(`hidden`),d.classList.remove(`hidden`)):(a.classList.remove(`bg-brand-green/10`,`border-brand-green/30`),a.classList.add(`bg-gray-50`,`border-gray-100`),o.innerHTML=`<i class="fa-solid fa-lock text-gray-400 mr-1.5"></i>Modo visualización`,s.classList.remove(`hidden`),c.classList.add(`hidden`),d.classList.add(`hidden`),clearTimeout(y),v=``,f.value=``,p.classList.add(`hidden`))}f.addEventListener(`input`,e=>{let t=e.target.value;p.classList.toggle(`hidden`,t.length===0),clearTimeout(y),y=setTimeout(()=>{v=t,C()},250)}),p.addEventListener(`click`,()=>{clearTimeout(y),f.value=``,v=``,p.classList.add(`hidden`),C(),f.focus()}),s.addEventListener(`click`,()=>{_=!0,ne(),C()}),u.addEventListener(`click`,()=>{g={...h},_=!1,ne(),C()}),l.addEventListener(`click`,async()=>{l.disabled=!0,l.innerText=`Guardando...`;let e=t.value,n=Object.entries(g).filter(([e,t])=>t!==``).map(([t,n])=>({fecha:e,integrante_id:t,estado:n}));if(n.length>0){let{error:e}=await $.from(`asistencias`).upsert(n,{onConflict:`fecha,integrante_id`});if(e)for(let e of n){let{data:t}=await $.from(`asistencias`).select(`id`).eq(`fecha`,e.fecha).eq(`integrante_id`,e.integrante_id);t&&t.length>0?await $.from(`asistencias`).update({estado:e.estado}).eq(`id`,t[0].id):await $.from(`asistencias`).insert([e])}}l.disabled=!1,l.innerText=`Guardar`,await te(e)}),n.addEventListener(`click`,()=>{let e=t.value,n=[...b].reverse().find(t=>t<e);n&&(t.value=n,te(n))}),r.addEventListener(`click`,()=>{let e=t.value,n=b.find(t=>t>e);n&&(t.value=n,te(n))}),t.addEventListener(`change`,e=>{te(e.target.value)}),await te(t.value)}var fa=1e3,pa=5e3,ma=`2026-10-25`;function ha(e){return new Intl.NumberFormat(`es-CO`,{style:`currency`,currency:`COP`,maximumFractionDigits:0}).format(e)}function ga(e){return(e||``).normalize(`NFD`).replace(/[\u0300-\u036f]/g,``).toLowerCase().trim()}async function _a(e){let t=new Date().toISOString().split(`T`)[0];e.innerHTML=`
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-5 max-w-lg mx-auto pb-10">
+
+      <!-- Cabecera -->
+      <div class="border-b border-gray-100 pb-4">
+        <h2 class="text-base font-black text-gray-900 tracking-tight">Control de Multas</h2>
+        <p class="text-xs text-gray-400 mt-0.5">Permiso: $1.000 COP · Falta: $5.000 COP</p>
+      </div>
+
+      <!-- Filtro por Rango de Fechas -->
+      <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Rango de consulta</span>
+          <button
+            id="btn-reset-rango"
+            type="button"
+            class="text-[11px] font-bold text-brand-green hover:underline">
+            Restablecer
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="multas-fecha-desde" class="block text-[11px] font-semibold text-gray-500 mb-1">Desde</label>
+            <input
+              type="date"
+              id="multas-fecha-desde"
+              value="${ma}"
+              class="w-full bg-white border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-700 focus:outline-none focus:border-brand-green"
+            />
+          </div>
+          <div>
+            <label for="multas-fecha-hasta" class="block text-[11px] font-semibold text-gray-500 mb-1">Hasta</label>
+            <input
+              type="date"
+              id="multas-fecha-hasta"
+              value="${t}"
+              class="w-full bg-white border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-bold text-gray-700 focus:outline-none focus:border-brand-green"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen Contable (KPIs) -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-gray-900 text-white p-3 rounded-xl col-span-3 sm:col-span-1 flex sm:flex-col justify-between items-center sm:items-start">
+          <span class="text-[11px] font-semibold text-gray-300">Total a recaudar</span>
+          <span id="kpi-total-recaudar" class="text-base font-black tracking-tight">$ 0</span>
+        </div>
+        <div class="bg-amber-50 border border-amber-100 p-3 rounded-xl col-span-3 sm:col-span-1 flex sm:flex-col justify-between items-center sm:items-start">
+          <span class="text-[11px] font-semibold text-amber-700">Permisos ($1.000)</span>
+          <span id="kpi-total-permisos" class="text-sm font-black text-amber-900">0 · $ 0</span>
+        </div>
+        <div class="bg-red-50 border border-red-100 p-3 rounded-xl col-span-3 sm:col-span-1 flex sm:flex-col justify-between items-center sm:items-start">
+          <span class="text-[11px] font-semibold text-red-700">Faltas ($5.000)</span>
+          <span id="kpi-total-faltas" class="text-sm font-black text-red-900">0 · $ 0</span>
+        </div>
+      </div>
+
+      <!-- Buscador -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          id="multas-busqueda"
+          type="text"
+          placeholder="Buscar integrante por nombre..."
+          autocomplete="off"
+          class="w-full pl-9 pr-9 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green text-gray-700 placeholder-gray-400"
+        />
+        <button
+          id="multas-limpiar-busqueda"
+          type="button"
+          aria-label="Limpiar búsqueda"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Lista de Multas por Integrante -->
+      <div id="lista-multas" class="space-y-2.5">
+        <p class="text-xs text-gray-400 italic text-center py-6">Calculando multas...</p>
+      </div>
+
+    </div>
+  `;let n=e.querySelector(`#multas-fecha-desde`),r=e.querySelector(`#multas-fecha-hasta`),i=e.querySelector(`#btn-reset-rango`),a=e.querySelector(`#kpi-total-recaudar`),o=e.querySelector(`#kpi-total-permisos`),s=e.querySelector(`#kpi-total-faltas`),c=e.querySelector(`#multas-busqueda`),l=e.querySelector(`#multas-limpiar-busqueda`),u=e.querySelector(`#lista-multas`),d=[],f=``,p=null;async function m(){let e=n.value,t=r.value;if(e&&t&&e>t){u.innerHTML=`<p class="text-xs text-brand-red font-medium text-center py-6">La fecha "Desde" no puede ser mayor que "Hasta".</p>`;return}u.innerHTML=`<p class="text-xs text-gray-400 italic text-center py-6">Calculando multas...</p>`;let[{data:i,error:c},{data:l,error:f}]=await Promise.all([$.from(`integrantes`).select(`id, nombre`).order(`nombre`,{ascending:!0}),$.from(`asistencias`).select(`integrante_id, estado, fecha`).gte(`fecha`,e).lte(`fecha`,t).in(`estado`,[`permiso`,`falta`])]);if(c||f){u.innerHTML=`<p class="text-xs text-brand-red text-center py-6">Error al cargar los datos de multas.</p>`;return}let p={},m=0,g=0;(l||[]).forEach(e=>{p[e.integrante_id]||(p[e.integrante_id]={permisos:0,faltas:0}),e.estado===`permiso`?(p[e.integrante_id].permisos+=1,m+=1):e.estado===`falta`&&(p[e.integrante_id].faltas+=1,g+=1)}),d=(i||[]).map(e=>{let t=p[e.id]||{permisos:0,faltas:0},n=t.permisos*fa+t.faltas*pa;return{id:e.id,nombre:e.nombre,permisos:t.permisos,faltas:t.faltas,totalPagar:n}}).sort((e,t)=>t.totalPagar-e.totalPagar||e.nombre.localeCompare(t.nombre));let _=m*fa,v=g*pa,y=_+v;a.textContent=ha(y),o.textContent=`${m} · ${ha(_)}`,s.textContent=`${g} · ${ha(v)}`,h()}function h(){let e=ga(f),t=e?d.filter(t=>ga(t.nombre).includes(e)):d;if(t.length===0){u.innerHTML=`<p class="text-xs text-gray-400 italic text-center py-6">No se encontraron integrantes.</p>`;return}u.innerHTML=t.map(e=>{let t=e.totalPagar>0;return`
+          <div class="p-3.5 rounded-2xl border ${t?`bg-white border-gray-200`:`bg-gray-50 border-gray-100`} flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-gray-800 truncate">${e.nombre}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] font-semibold">
+                <span class="px-2 py-0.5 rounded-md ${e.permisos>0?`bg-amber-100 text-amber-800`:`bg-gray-100 text-gray-400`}">
+                  ${e.permisos} ${e.permisos===1?`permiso`:`permisos`}
+                </span>
+                <span class="px-2 py-0.5 rounded-md ${e.faltas>0?`bg-red-100 text-red-800`:`bg-gray-100 text-gray-400`}">
+                  ${e.faltas} ${e.faltas===1?`falta`:`faltas`}
+                </span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-sm font-black ${t?`text-gray-900`:`text-brand-green`}">
+                ${t?ha(e.totalPagar):`Al día`}
+              </span>
+            </div>
+          </div>
+        `}).join(``)}n.addEventListener(`change`,m),r.addEventListener(`change`,m),i.addEventListener(`click`,()=>{n.value=ma,r.value=t,m()}),c.addEventListener(`input`,e=>{let t=e.target.value;l.classList.toggle(`hidden`,t.length===0),clearTimeout(p),p=setTimeout(()=>{f=t,h()},250)}),l.addEventListener(`click`,()=>{clearTimeout(p),c.value=``,f=``,l.classList.add(`hidden`),h(),c.focus()}),await m()}var va=document.querySelector(`#app`);function ya(){va.innerHTML=`
     <div class="min-h-screen bg-brand-light p-4">
       <main class="max-w-lg mx-auto space-y-6 pb-12">
         <header class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
@@ -240,10 +342,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           <button data-tab="integrantes" class="tab-btn flex-1 py-2 text-xs font-bold rounded-xl text-gray-500 hover:bg-gray-50 transition-all">
             Integrantes
           </button>
+          <button data-tab="multas" class="tab-btn flex-1 py-2 text-xs font-bold rounded-xl text-gray-500 hover:bg-gray-50 transition-all">
+            Multas
+          </button>
         </nav>
 
         <!-- Contenedor dinámico de los módulos -->
         <div id="dynamic-module-container"></div>
       </main>
     </div>
-  `;let e=fa.querySelector(`#dynamic-module-container`),t=fa.querySelector(`#btn-cerrar-sesion`),n=fa.querySelectorAll(`.tab-btn`);da(e),n.forEach(t=>{t.addEventListener(`click`,()=>{n.forEach(e=>{e.classList.remove(`bg-brand-green`,`text-white`,`shadow-sm`),e.classList.add(`text-gray-500`,`hover:bg-gray-50`)}),t.classList.add(`bg-brand-green`,`text-white`,`shadow-sm`),t.classList.remove(`text-gray-500`,`hover:bg-gray-50`);let r=t.dataset.tab;r===`asistencia`?da(e):r===`integrantes`&&ua(e)})}),t.addEventListener(`click`,()=>{ma()})}function ma(){e(fa,()=>{pa()})}document.addEventListener(`DOMContentLoaded`,()=>{ma()});
+  `;let e=va.querySelector(`#dynamic-module-container`),t=va.querySelector(`#btn-cerrar-sesion`),n=va.querySelectorAll(`.tab-btn`);da(e),n.forEach(t=>{t.addEventListener(`click`,()=>{n.forEach(e=>{e.classList.remove(`bg-brand-green`,`text-white`,`shadow-sm`),e.classList.add(`text-gray-500`,`hover:bg-gray-50`)}),t.classList.add(`bg-brand-green`,`text-white`,`shadow-sm`),t.classList.remove(`text-gray-500`,`hover:bg-gray-50`);let r=t.dataset.tab;r===`asistencia`?da(e):r===`integrantes`?ua(e):r===`multas`&&_a(e)})}),t.addEventListener(`click`,()=>{ba()})}function ba(){e(va,()=>{ya()})}document.addEventListener(`DOMContentLoaded`,()=>{ba()});
